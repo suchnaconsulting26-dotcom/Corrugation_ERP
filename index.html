@@ -8,6 +8,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
+    <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
     <div class="app-container">
         <!-- Sidebar Navigation -->
         <nav class="sidebar">
@@ -990,6 +991,78 @@
         </div>
     </div>
 
+    <!-- Mobile overlay used to dim content when sidebar is open on small screens -->
+    <div id="mobileOverlay" class="mobile-overlay" aria-hidden="true"></div>
+
+    <script>
+        (function(){
+            const btn = document.getElementById('mobileMenuBtn');
+            const body = document.body;
+            const overlay = document.getElementById('mobileOverlay');
+
+            function closeSidebar(){
+                body.classList.remove('sidebar-open');
+            }
+
+            if(btn){
+                btn.addEventListener('click', function(){
+                    body.classList.toggle('sidebar-open');
+                });
+            }
+
+            if(overlay){
+                overlay.addEventListener('click', closeSidebar);
+            }
+
+            document.addEventListener('keydown', function(e){
+                if(e.key === 'Escape' && body.classList.contains('sidebar-open')){
+                    closeSidebar();
+                }
+            });
+
+            // Close sidebar when a nav link is clicked (mobile)
+            document.querySelectorAll('.nav-link').forEach(function(link){
+                link.addEventListener('click', function(){
+                    if(window.innerWidth <= 768){
+                        closeSidebar();
+                    }
+                });
+            });
+        })();
+    </script>
+
     <script src="app.js"></script>
+
+    <!-- Ensure navigation links switch sections even if other scripts run earlier -->
+    <script>
+        (function(){
+            // Wait until app is available
+            function safeNavHandler(e){
+                e.preventDefault();
+                const link = e.currentTarget;
+                const section = link.dataset.section;
+                // Prefer the app.showSection if available
+                if (window.app && typeof window.app.showSection === 'function') {
+                    window.app.showSection(section);
+                } else {
+                    // Fallback: toggle active classes directly
+                    document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+                    const sec = document.getElementById(section);
+                    if (sec) sec.classList.add('active');
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                }
+
+                // Close mobile sidebar a beat later so any other handlers run first
+                setTimeout(() => document.body.classList.remove('sidebar-open'), 50);
+            }
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                // Remove any duplicate handlers we added earlier by replacing with a single robust handler
+                link.removeEventListener('click', safeNavHandler);
+                link.addEventListener('click', safeNavHandler);
+            });
+        })();
+    </script>
 </body>
 </html>

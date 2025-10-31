@@ -1928,6 +1928,43 @@ select.form-control {
   }
 }
 
+/* Mobile overlay and sidebar-open helpers */
+.mobile-overlay {
+  position: fixed;
+  inset: 0; /* top:0; right:0; bottom:0; left:0 */
+  background: rgba(0,0,0,0.45);
+  /* Keep overlay behind the sidebar so sidebar links remain clickable */
+  z-index: 90;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--duration-normal) var(--ease-standard), visibility var(--duration-normal) var(--ease-standard), pointer-events 0s linear var(--duration-normal);
+}
+
+/* When the body has sidebar-open on small screens, show sidebar and overlay */
+body.sidebar-open .mobile-overlay {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+@media (max-width: 768px) {
+  /* ensure the sidebar becomes visible when the body toggles sidebar-open */
+  body.sidebar-open .sidebar {
+    transform: translateX(0);
+    box-shadow: var(--shadow-lg);
+    transition: transform var(--duration-normal) var(--ease-standard);
+    /* Ensure the sidebar sits above the overlay */
+    z-index: 200;
+  }
+
+  /* push main content slightly if desired (optional) */
+  body.sidebar-open .main-content {
+    /* keep main content accessible but dimmed by overlay */
+    filter: none;
+  }
+}
+
 /* Enhanced card hover effects */
 .card {
   transition: all var(--duration-normal) var(--ease-standard);
